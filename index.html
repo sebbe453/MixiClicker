@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mixi clicker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Baloo', sans-serif;
+            background: #D8A36F;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: #D8A36F;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-bottom: 5px solid #5D4954;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .header-btn {
+            background: #D8A36F;
+            border: 2px solid #5D4954;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Baloo', sans-serif;
+        }
+
+        .header-btn:hover {
+            background: #E0B080;
+            transform: translateY(-1px);
+            border-color: #6A5462;
+        }
+
+        .game-container {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 70px);
+        }
+
+        .left-sidebar {
+            width: 300px;
+            background: #754F5B;
+            padding: 20px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stats {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+        }
+
+        .stat-item {
+            background: #D2A679;
+            color: #2C2C2C;
+            padding: 12px 30px;
+            margin: 12px 0;
+            border-radius: 50px;
+            border: 3px solid #5D4954;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            display: inline-block;
+            min-width: 180px;
+        }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: white;
+        }
+
+        .stat-label {
+            font-size: 15px;
+            font-weight: 500;
+            color: white;
+        }
+
+        .clickable-image {
+            width: 200px;
+            height: 200px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            object-fit: cover;
+        }
+
+        .clickable-image:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+        }
+
+        .clickable-image:active {
+            transform: scale(0.95);
+        }
+
+        .central-area {
+            flex: 1;
+            background: #754F5B;
+            position: relative;
+            overflow: hidden;
+            margin: 0 10px;
+            box-shadow: inset 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .central-area::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            right: -8px;
+            bottom: -8px;
+            border: 8px solid transparent;
+            border-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ctext x='10' y='30' font-size='30'%3E🌭%3C/text%3E%3C/svg%3E") 8 repeat;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .grandpa-image {
+            position: absolute;
+            width: 75px;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+            transition: all 0.3s ease;
+            object-fit: contain;
+            border: none;
+            background: transparent !important;
+            backdrop-filter: blur(0px);
+        }
+
+        .grandpa-image:hover {
+            transform: scale(1.15);
+            z-index: 10;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+        }
+
+        .divorced-dad-image {
+            position: absolute;
+            width: 80px;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            object-fit: contain;
+            border: none;
+            background: transparent !important;
+            backdrop-filter: blur(0px);
+        }
+
+        .divorced-dad-image:hover {
+            transform: scale(1.2);
+            z-index: 10;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.4);
+        }
+
+        .right-sidebar {
+            width: 300px;
+            background: #754F5B;
+            padding: 20px;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+
+        .store-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .store-item {
+            background: #D8A36F;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .store-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .store-item.divorced-dad {
+            background: #D8A36F;
+        }
+
+        .item-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 10px;
+        }
+
+        .item-image {
+            width: 35px;
+            height: 35px;
+            border-radius: 6px;
+            object-fit: contain;
+            background: rgba(255,255,255,0.1);
+            padding: 2px;
+            flex-shrink: 0;
+        }
+
+        .item-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 0;
+            flex-grow: 1;
+        }
+
+        .pps-info {
+            font-size: 14px;
+            font-weight: normal;
+            background: white;
+            color: #333;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-left: 8px;
+        }
+
+        .plus-icon {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 20px;
+            height: 20px;
+            background: #4CAF50;
+            border: 2px solid white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        #slippers-upgrade {
+            display: none;
+        }
+
+        .upgrade-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+            margin-left: 20px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-left: 4px solid #ffd700;
+        }
+
+        .upgrade-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .upgrade-item.purchased {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .upgrade-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .upgrade-icon {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+
+        .upgrade-name {
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .upgrade-description {
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .upgrade-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .upgrade-cost {
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .upgrade-effect {
+            font-size: 0.8em;
+            background: rgba(255,255,255,0.2);
+            padding: 2px 6px;
+            border-radius: 8px;
+        }
+
+        .heart-animation {
+            position: absolute;
+            font-size: 24px;
+            color: #ff69b4;
+            pointer-events: none;
+            z-index: 1000;
+            animation: heartFloat 0.8s ease-out forwards;
+        }
+
+        @keyframes heartFloat {
+            0% {
+                opacity: 1;
+                transform: translateY(0px) scale(1);
+            }
+            50% {
+                opacity: 0.8;
+                transform: translateY(-30px) scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-60px) scale(0.8);
+            }
+        }
+
+        .item-description {
+            font-size: 14px;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+
+        .item-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .item-cost {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .item-owned {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .buy-button {
+            width: 100%;
+            background: #667eea;
+            border: 2px solid #5a67d8;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .buy-button:hover:not(:disabled) {
+            background: #5a67d8;
+            transform: translateY(-1px);
+        }
+
+        .buy-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .click-effect {
+            position: absolute;
+            color: #667eea;
+            font-weight: bold;
+            font-size: 20px;
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+        }
+
+        .store-item.slippers {
+            background: linear-gradient(135deg, #8e44ad, #9b59b6);
+            border: 2px solid #5D4954;
+        }
+
+        .store-item.slippers:hover {
+            background: linear-gradient(135deg, #9b59b6, #a569bd);
+            transform: translateY(-2px);
+        }
+
+        .store-item.slippers.purchased {
+            background: linear-gradient(135deg, #5d4e75, #6c5b7b);
+            border: 2px solid #5D4954;
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .store-item.roomba {
+            background: #D8A36F;
+            border: 2px solid #5D4954;
+        }
+
+        .store-item.roomba:hover {
+            background: #E0B080;
+            transform: translateY(-2px);
+        }
+
+        .store-item.tung-tung {
+            background: #D8A36F;
+            border: 2px solid #5D4954;
+        }
+
+        .store-item.tung-tung:hover {
+            background: #E0B080;
+            transform: translateY(-2px);
+        }
+
+        .placed-roomba {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            z-index: 10;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .placed-roomba:hover {
+            transform: scale(1.1);
+        }
+
+        .tung-tung-image {
+            position: absolute;
+            width: 60px;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+            transition: all 0.3s ease;
+            object-fit: contain;
+            border: 2px solid #FF6B6B;
+            background: transparent !important;
+            backdrop-filter: blur(0px);
+        }
+
+        .tung-tung-image:hover {
+            transform: scale(1.2);
+            z-index: 10;
+            box-shadow: 0 12px 35px rgba(255, 107, 107, 0.6);
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                flex-direction: column;
+            }
+
+            .left-sidebar, .right-sidebar {
+                width: 100%;
+            }
+
+            .central-area {
+                height: 300px;
+                margin: 10px 0;
+            }
+        }
+
+        /* Emoji styling - hand emojis reduced by 15% */
+        .hand-emoji {
+            font-size: 1.275em;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🐕 MixiClicker</h1>
+        <div class="header-buttons">
+            <button class="header-btn">Settings</button>
+            <button class="header-btn">Stats</button>
+            <button class="header-btn">Achievements</button>
+            <button class="header-btn" id="restart-btn" onclick="restartGame()">Restart</button>
+        </div>
+    </div>
+
+    <div class="game-container">
+        <div class="left-sidebar">
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="pats-count">0</div>
+                    <div class="stat-label"><span class="hand-emoji">👋</span> Pats</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="pps-display">0.0</div>
+                    <div class="stat-label"><span class="hand-emoji">👋</span> Per second</div>
+                </div>
+            </div>
+            <img src="dachshund.jpg" alt="Clickable Dachshund" class="clickable-image" id="clickable-dachshund">
+        </div>
+
+        <div class="central-area" id="central-area">
+            <!-- Grandpa and Dog Dad images will be dynamically placed here -->
+        </div>
+
+        <div class="right-sidebar">
+            <h2 class="store-title">🛒 Store</h2>
+            <div class="store-item" onclick="buyGrandpa()">
+                <div class="plus-icon" onclick="event.stopPropagation(); toggleSlippers();">+</div>
+                <div class="item-header">
+                    <img src="Grandpa.png" alt="Grandpa" class="item-image">
+                    <div class="item-name">Grandpa <span class="pps-info">+0.1 <span class="hand-emoji">👋</span></span></div>
+                </div>
+                <div class="item-description">A helpful grandpa who gives you pats automatically!</div>
+                <div class="item-stats">
+                    <span class="item-cost" id="grandpa-cost"><span class="hand-emoji">👋</span> 20 pats</span>
+                    <span class="item-owned" id="grandpa-owned">Owned: 0</span>
+                </div>
+            </div>
+
+            <div class="upgrade-item" onclick="buySlippers()" id="slippers-upgrade">
+                <div class="upgrade-header">
+                    <div class="upgrade-icon">👡</div>
+                    <div class="upgrade-name">Slippers</div>
+                </div>
+                <div class="upgrade-description">Comfy slippers make Grandpas twice as efficient!</div>
+                <div class="upgrade-stats">
+                    <span class="upgrade-cost"><span class="hand-emoji">👋</span> 100 pats</span>
+                    <span class="upgrade-effect">Doubles Grandpa output</span>
+                </div>
+            </div>
+            <div class="store-item divorced-dad" onclick="buyDivorcedDad()">
+                <div class="item-header">
+                    <img src="DogDad.png" alt="Dog Dad" class="item-image">
+                    <div class="item-name">Dog Dad <span class="pps-info">+0.3 <span class="hand-emoji">👋</span></span></div>
+                </div>
+                <div class="item-description">A loving dog dad who works extra hard for pats!</div>
+                <div class="item-stats">
+                    <span class="item-cost" id="divorced-dad-cost"><span class="hand-emoji">👋</span> 50 pats</span>
+                    <span class="item-owned" id="divorced-dad-owned">Owned: 0</span>
+                </div>
+            </div>
+            <div class="store-item roomba" onclick="buyRoomba()">
+                <div class="item-header">
+                    <img src="Roomba.png" alt="Roomba" class="item-image">
+                    <div class="item-name">Roomba <span class="pps-info">+1.0 <span class="hand-emoji">👋</span></span></div>
+                </div>
+                <div class="item-description">An autonomous vacuum that generates pats while cleaning!</div>
+                <div class="item-stats">
+                    <span class="item-cost" id="roomba-cost"><span class="hand-emoji">👋</span> 150 pats</span>
+                    <span class="item-owned" id="roomba-owned">Owned: 0</span>
+                </div>
+            </div>
+            <div class="store-item tung-tung" onclick="buyTungTung()">
+                <div class="item-header">
+                    <img src="tungtung.png" alt="Tung Tung Tung Sahur" class="item-image">
+                    <div class="item-name">tung tung tung sahur <span class="pps-info">+5.0 <span class="hand-emoji">👋</span></span></div>
+                </div>
+                <div class="item-description">A mystical sahur companion that brings abundant pats!</div>
+                <div class="item-stats">
+                    <span class="item-cost" id="tung-tung-cost"><span class="hand-emoji">👋</span> 500 pats</span>
+                    <span class="item-owned" id="tung-tung-owned">Owned: 0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let gameState = {
+            pats: 0,
+            patsPerSecond: 0,
+            grandpas: 0,
+            grandpaCost: 20,
+            divorcedDads: 0,
+            divorcedDadCost: 50,
+            slippersOwned: false,
+            slippersCost: 100,
+            roombaCount: 0,
+            tungTungCount: 0,
+            tungTungCost: 500
+        };
+
+        // Save game state
+        function saveGameState() {
+            const saveData = {
+                pats: gameState.pats,
+                grandpas: gameState.grandpas,
+                divorcedDads: gameState.divorcedDads,
+                slippersOwned: gameState.slippersOwned,
+                roombaCount: gameState.roombaCount,
+                tungTungCount: gameState.tungTungCount
+            };
+            localStorage.setItem('mixiClickerSave', JSON.stringify(saveData));
+        }
+
+        // Load game state
+        function loadGameState() {
+            const saved = localStorage.getItem('mixiClickerSave');
+            if (saved) {
+                const data = JSON.parse(saved);
+                gameState.pats = data.pats || 0;
+                gameState.grandpas = data.grandpas || 0;
+                gameState.divorcedDads = data.divorcedDads || 0;
+                gameState.slippersOwned = data.slippersOwned || false;
+                gameState.roombaCount = data.roombaCount || 0;
+                gameState.tungTungCount = data.tungTungCount || 0;
+                updatePatsPerSecond();
+                updateDisplay();
+                
+                // Restore placed images
+                for (let i = 0; i < gameState.grandpas; i++) {
+                    createGrandpaImage();
+                }
+                for (let i = 0; i < gameState.divorcedDads; i++) {
+                    createDivorcedDadImage();
+                }
+                for (let i = 0; i < gameState.roombaCount; i++) {
+                    placeRoombaImage();
+                }
+                for (let i = 0; i < gameState.tungTungCount; i++) {
+                    placeTungTungImage();
+                }
+                
+                // Update slippers visual state if owned
+                if (gameState.slippersOwned) {
+                    const slippersElement = document.getElementById('slippers-upgrade');
+                    slippersElement.classList.add('purchased');
+                    slippersElement.onclick = null;
+                    const costElement = slippersElement.querySelector('.upgrade-cost');
+                    costElement.textContent = 'PURCHASED';
+                }
+            }
+        }
+
+        // Restart game function
+        function restartGame() {
+            // Confirm restart with user
+            if (confirm('Are you sure you want to restart the game? All progress will be lost!')) {
+                // Reset game state to initial values
+                gameState.pats = 0;
+                gameState.grandpas = 0;
+                gameState.divorcedDads = 0;
+                gameState.slippersOwned = false;
+                gameState.roombaCount = 0;
+                gameState.tungTungCount = 0;
+                gameState.patsPerSecond = 0;
+                gameState.grandpaCost = 20;
+                gameState.divorcedDadCost = 50;
+                gameState.roombaCost = 100;
+                gameState.tungTungCost = 500;
+                
+                // Clear all placed images from central area
+                const centralArea = document.getElementById('central-area');
+                const placedImages = centralArea.querySelectorAll('img:not(#clickable-dachshund)');
+                placedImages.forEach(img => img.remove());
+                
+                // Reset slippers upgrade state
+                const slippersElement = document.getElementById('slippers-upgrade');
+                slippersElement.classList.remove('purchased');
+                slippersElement.onclick = buySlippers;
+                const costElement = slippersElement.querySelector('.upgrade-cost');
+                costElement.textContent = '100 pats';
+                
+                // Clear position tracking arrays
+                grandpaPositions = [];
+                divorcedDadPositions = [];
+                
+                // Update display to reflect reset state
+                updateDisplay();
+                
+                // Clear saved game data
+                localStorage.removeItem('mixiClickerSave');
+                
+                alert('Game has been restarted!');
+            }
+        }
+
+        // Arrays to track placed positions for overlap prevention
+        let grandpaPositions = [];
+        let divorcedDadPositions = [];
+
+        // Get DOM elements
+        const patsCountElement = document.getElementById('pats-count');
+        const ppsDisplayElement = document.getElementById('pps-display');
+        const grandpaCostElement = document.getElementById('grandpa-cost');
+        const grandpaOwnedElement = document.getElementById('grandpa-owned');
+        const divorcedDadCostElement = document.getElementById('divorced-dad-cost');
+        const divorcedDadOwnedElement = document.getElementById('divorced-dad-owned');
+        const clickableDachshund = document.getElementById('clickable-dachshund');
+        const centralArea = document.getElementById('central-area');
+
+        // Click effect function
+        function createClickEffect(x, y, value) {
+            const effect = document.createElement('div');
+            effect.className = 'click-effect';
+            effect.textContent = `+${value}`;
+            effect.style.left = x + 'px';
+            effect.style.top = y + 'px';
+            document.body.appendChild(effect);
+            
+            setTimeout(() => {
+                document.body.removeChild(effect);
+            }, 1000);
+        }
+
+        // Function to create heart animation
+        function createHeartAnimation(x, y) {
+            const heart = document.createElement('div');
+            heart.textContent = '💖';
+            heart.className = 'heart-animation';
+            heart.style.left = (x - 12) + 'px'; // Center the heart
+            heart.style.top = (y - 12) + 'px';
+            
+            document.body.appendChild(heart);
+            
+            // Remove heart after animation completes
+            setTimeout(() => {
+                if (document.body.contains(heart)) {
+                    document.body.removeChild(heart);
+                }
+            }, 800);
+        }
+
+        // Dachshund click handler
+        clickableDachshund.addEventListener('click', function(event) {
+            gameState.pats += 1;
+            updateDisplay();
+            
+            // Create click effect
+            const rect = this.getBoundingClientRect();
+            const x = event.clientX;
+            const y = event.clientY;
+            createClickEffect(x, y, 1);
+            
+            // Create heart animation
+            createHeartAnimation(x, y);
+        });
+
+        // Function to check if position overlaps with existing images
+        function isPositionValid(x, y, size = 75) {
+            const buffer = 25; // Buffer for spacing between images
+            const allPositions = [...grandpaPositions, ...divorcedDadPositions];
+            
+            for (let pos of allPositions) {
+                const distance = Math.sqrt(Math.pow(x - pos.x, 2) + Math.pow(y - pos.y, 2));
+                if (distance < size + buffer) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // Function to find a valid random position
+        function findValidPosition(imageSize = 75) {
+            const centralRect = centralArea.getBoundingClientRect();
+            const maxAttempts = 50;
+            
+            for (let attempt = 0; attempt < maxAttempts; attempt++) {
+                const x = Math.random() * (centralRect.width - imageSize);
+                const y = Math.random() * (centralRect.height - imageSize);
+                
+                if (isPositionValid(x, y, imageSize)) {
+                    return { x, y };
+                }
+            }
+            
+            // If no valid position found after max attempts, place randomly anyway
+            return {
+                x: Math.random() * (centralRect.width - imageSize),
+                y: Math.random() * (centralRect.height - imageSize)
+            };
+        }
+
+        // Function to create and place a grandpa image
+        function createGrandpaImage() {
+            const grandpaImg = document.createElement('img');
+            grandpaImg.src = 'Grandpa.png';
+            grandpaImg.alt = 'Grandpa Helper';
+            grandpaImg.className = 'grandpa-image';
+            
+            // Find a valid position
+            const position = findValidPosition(75);
+            grandpaImg.style.left = position.x + 'px';
+            grandpaImg.style.top = position.y + 'px';
+            
+            // Add position to tracking array
+            grandpaPositions.push(position);
+            
+            // Add some random rotation for variety
+            const rotation = Math.random() * 15 - 7.5;
+            grandpaImg.style.transform = `rotate(${rotation}deg)`;
+            
+            // Ensure PNG transparency is fully preserved
+            grandpaImg.style.backgroundColor = 'transparent';
+            grandpaImg.style.mixBlendMode = 'normal';
+            
+            // Add to central area
+            centralArea.appendChild(grandpaImg);
+            
+            // Add entrance animation
+            grandpaImg.style.opacity = '0';
+            setTimeout(() => {
+                grandpaImg.style.opacity = '1';
+                grandpaImg.style.transform += ' scale(1)';
+            }, 100);
+        }
+
+        // Function to create and place a dog dad image
+        function createDivorcedDadImage() {
+            const divorcedDadImg = document.createElement('img');
+            divorcedDadImg.src = 'DogDad.png';
+            divorcedDadImg.alt = 'Dog Dad Helper';
+            divorcedDadImg.className = 'divorced-dad-image';
+            
+            // Find a valid position (slightly larger size)
+            const position = findValidPosition(80);
+            divorcedDadImg.style.left = position.x + 'px';
+            divorcedDadImg.style.top = position.y + 'px';
+            
+            // Add position to tracking array
+            divorcedDadPositions.push(position);
+            
+            // Add some random rotation for variety
+            const rotation = Math.random() * 20 - 10; // Slightly more rotation for variety
+            divorcedDadImg.style.transform = `rotate(${rotation}deg)`;
+            
+            // Ensure PNG transparency is fully preserved
+            divorcedDadImg.style.backgroundColor = 'transparent';
+            divorcedDadImg.style.mixBlendMode = 'normal';
+            
+            // Add to central area
+            centralArea.appendChild(divorcedDadImg);
+            
+            // Add entrance animation
+            divorcedDadImg.style.opacity = '0';
+            setTimeout(() => {
+                divorcedDadImg.style.opacity = '1';
+                divorcedDadImg.style.transform += ' scale(1)';
+            }, 100);
+        }
+
+        // Buy grandpa function
+        function buyGrandpa() {
+            if (gameState.pats >= gameState.grandpaCost) {
+                gameState.pats -= gameState.grandpaCost;
+                gameState.grandpas += 1;
+                gameState.patsPerSecond += 0.1;
+                
+                // Create a new grandpa image
+                createGrandpaImage();
+                
+                updateDisplay();
+            }
+        }
+
+        // Buy dog dad function
+        function buyDivorcedDad() {
+            if (gameState.pats >= gameState.divorcedDadCost) {
+                gameState.pats -= gameState.divorcedDadCost;
+                gameState.divorcedDads += 1;
+                gameState.patsPerSecond += 0.3;
+                
+                // Create a new dog dad image
+                createDivorcedDadImage();
+                
+                updateDisplay();
+            }
+        }
+
+        // Function to update pats per second calculation
+        function updatePatsPerSecond() {
+            const grandpaOutput = gameState.slippersOwned ? 0.2 : 0.1;
+            gameState.patsPerSecond = (gameState.grandpas * grandpaOutput) + (gameState.divorcedDads * 0.3) + (gameState.roombaCount * 1.0) + (gameState.tungTungCount * 5.0);
+        }
+
+        // Function to show the Slippers item
+        function showSlippers() {
+            const slippersItem = document.getElementById('slippers-upgrade');
+            const plusIcon = document.querySelector('.plus-icon');
+            if (slippersItem) {
+                slippersItem.style.display = 'block';
+            }
+            if (plusIcon) {
+                plusIcon.textContent = '-';
+            }
+        }
+
+        // Function to hide the Slippers item
+        function hideSlippers() {
+            const slippersItem = document.getElementById('slippers-upgrade');
+            const plusIcon = document.querySelector('.plus-icon');
+            if (slippersItem) {
+                slippersItem.style.display = 'none';
+            }
+            if (plusIcon) {
+                plusIcon.textContent = '+';
+            }
+        }
+
+        // Function to toggle Slippers visibility
+        function toggleSlippers() {
+            const slippersItem = document.getElementById('slippers-upgrade');
+            const isHidden = slippersItem && (slippersItem.style.display === 'none' || slippersItem.style.display === '');
+            if (isHidden) {
+                showSlippers();
+            } else {
+                hideSlippers();
+            }
+        }
+
+        // Buy slippers function
+        function buySlippers() {
+                if (!gameState.slippersOwned && gameState.pats >= gameState.slippersCost) {
+                    gameState.pats -= gameState.slippersCost;
+                    gameState.slippersOwned = true;
+                    updatePatsPerSecond();
+                    updateDisplay();
+                    
+                    // Update visual state of upgrade
+                    const slippersElement = document.getElementById('slippers-upgrade');
+                    slippersElement.classList.add('purchased');
+                    slippersElement.onclick = null; // Disable further clicks
+                    
+                    // Update text to show it's purchased
+                    const costElement = slippersElement.querySelector('.upgrade-cost');
+                    costElement.textContent = 'PURCHASED';
+                }
+            }
+
+        // Buy Roomba function
+        function buyRoomba() {
+            if (gameState.pats >= 150) {
+                gameState.pats -= 150;
+                gameState.roombaCount++;
+                
+                // Place Roomba image in random location
+                placeRoombaImage();
+                
+                // Update display and PPS
+                updateDisplay();
+                updatePatsPerSecond();
+            }
+        }
+
+        // Buy Tung Tung function
+        function buyTungTung() {
+            if (gameState.pats >= gameState.tungTungCost) {
+                gameState.pats -= gameState.tungTungCost;
+                gameState.tungTungCount++;
+                gameState.patsPerSecond += 5.0;
+                
+                // Place Tung Tung image in random location
+                placeTungTungImage();
+                
+                // Update display
+                updateDisplay();
+            }
+        }
+
+        // Function to place Roomba image
+        function placeRoombaImage() {
+            const gameArea = document.getElementById('central-area');
+            const img = document.createElement('img');
+            img.src = 'Roomba.png';
+            img.className = 'placed-roomba';
+            
+            // Generate random position
+            let x, y;
+            let attempts = 0;
+            do {
+                x = Math.random() * (gameArea.offsetWidth - 40);
+                y = Math.random() * (gameArea.offsetHeight - 40);
+                attempts++;
+            } while (!isPositionValid(x, y, 40) && attempts < 50);
+            
+            img.style.left = x + 'px';
+            img.style.top = y + 'px';
+            
+            gameArea.appendChild(img);
+        }
+
+        // Function to place Tung Tung image
+        function placeTungTungImage() {
+            const tungTungImg = document.createElement('img');
+            tungTungImg.src = 'tungtung.png';
+            tungTungImg.alt = 'Tung Tung Tung Sahur';
+            tungTungImg.className = 'tung-tung-image';
+            
+            // Find a valid position
+            const position = findValidPosition(60);
+            tungTungImg.style.left = position.x + 'px';
+            tungTungImg.style.top = position.y + 'px';
+            
+            // Add some random rotation for variety
+            const rotation = Math.random() * 25 - 12.5;
+            tungTungImg.style.transform = `rotate(${rotation}deg)`;
+            
+            // Ensure PNG transparency is fully preserved
+            tungTungImg.style.backgroundColor = 'transparent';
+            tungTungImg.style.mixBlendMode = 'normal';
+            
+            // Add to central area
+            centralArea.appendChild(tungTungImg);
+            
+            // Add entrance animation
+            tungTungImg.style.opacity = '0';
+            setTimeout(() => {
+                tungTungImg.style.opacity = '1';
+                tungTungImg.style.transform += ' scale(1)';
+            }, 100);
+        }
+
+        // Update display function
+        function updateDisplay() {
+            patsCountElement.textContent = Math.floor(gameState.pats);
+            ppsDisplayElement.textContent = gameState.patsPerSecond.toFixed(1);
+            grandpaCostElement.innerHTML = `<span class="hand-emoji">👋</span> ${gameState.grandpaCost} pats`;
+            grandpaOwnedElement.textContent = `Owned: ${gameState.grandpas}`;
+            divorcedDadCostElement.innerHTML = `<span class="hand-emoji">👋</span> ${gameState.divorcedDadCost} pats`;
+            divorcedDadOwnedElement.textContent = `Owned: ${gameState.divorcedDads}`;
+            document.getElementById('roomba-owned').textContent = `Owned: ${gameState.roombaCount}`;
+            document.getElementById('tung-tung-owned').textContent = `Owned: ${gameState.tungTungCount}`;
+        }
+
+        // Passive income loop
+        function passiveIncome() {
+            if (gameState.patsPerSecond > 0) {
+                gameState.pats += gameState.patsPerSecond / 10; // Update 10 times per second
+                updateDisplay();
+            }
+        }
+
+        // Initialize game
+        loadGameState();
+        updateDisplay();
+        setInterval(passiveIncome, 100); // Run passive income 10 times per second
+        setInterval(saveGameState, 5000); // Auto-save every 5 seconds
+    </script>
+</body>
+</html>
